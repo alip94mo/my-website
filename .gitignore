@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Editor
+*.swp
+*.swo
+*~
+
+# Optional: uncomment if you add sensitive or local files later
+# .env
+# Pdf/*.pdf
