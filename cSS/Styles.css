@@ -1,9 +1,21 @@
 @charset "utf-8";
 
 /* ============================ */
-/* PRIMARY COLOR: PURPLE        */
-/* All accents and primary UI use this purple. */
+/* THEME: DARK + PURPLE ACCENT
+   Dark backgrounds with purple accent. Modern, minimal.           */
 /* ============================ */
+/* Scroll targets: leave space for fixed navbar */
+#about,
+#projects,
+#contact {
+  scroll-margin-top: 100px;
+}
+
+.contact-section {
+  text-align: center;
+}
+.contact-section .lead { margin-bottom: 1.5rem; }
+
 :root {
   --primary: #a855f7;
   --accent: #a855f7;
@@ -13,11 +25,13 @@
   --accent-soft: rgba(168, 85, 247, 0.2);
   --accent-border: rgba(168, 85, 247, 0.4);
   --accent-glow: rgba(168, 85, 247, 0.55);
+
   --bg: #0c0a14;
   --bg-card: #12101a;
-  --white: #fff;
-  --muted: #a78bfa;
   --card: #0f0d14;
+
+  --white: #fff;
+  --muted: #94a3b8;
 }
 
 /* ============================ */
@@ -30,6 +44,9 @@
   font-family: sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
 html, body { height: 100%;
    min-height: 0vw;  
   overflow-x: hidden;}
@@ -50,6 +67,7 @@ a { text-decoration: none; color: inherit; }
 /* ============================ */
 .background , body.page-festiwave {
   min-height: 100%;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at 70% 30%, rgba(168, 85, 247, 0.18), transparent 45%),
     radial-gradient(circle at 30% 70%, rgba(109, 40, 217, 0.1), transparent 45%),
@@ -82,7 +100,6 @@ a { text-decoration: none; color: inherit; }
 .logo {
   font-size: 26px;
   font-weight: 700;
-  color: #a855f7;
   color: var(--accent);
 }
 
@@ -274,10 +291,15 @@ h2 {
   color: #000;
   border-radius: 10px;
   font-weight: 600;
-  transition: 0.3s;
+  transition: transform 0.3s, background 0.3s, color 0.3s, box-shadow 0.3s;
 }
 
-.btn:hover { background: transparent; color: var(--accent); }
+.btn:hover {
+  background: transparent;
+  color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
 
 .sci a {
   display: inline-flex;
@@ -292,7 +314,7 @@ h2 {
   transition: 0.3s;
 }
 
-.sci a:hover { background: var(--accent); color: #1f242d; }
+.sci a:hover { background: var(--accent); color: #fff; }
 
 /* ============================ */
 /* IMAGE + CIRCLE               */
@@ -354,7 +376,7 @@ h2 {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-/* GLOBAL CUSTOM CURSOR - purple */
+/* GLOBAL CUSTOM CURSOR */
 .cursor {
   position: fixed;
   top: 0;
@@ -362,7 +384,7 @@ h2 {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background-color: #a855f7;
+  background-color: var(--accent);
   pointer-events: none;
   transform: translate(-50%, -50%);
   transition: transform 0.1s ease, background-color 0.2s ease, width 0.2s ease, height 0.2s ease;
@@ -370,10 +392,19 @@ h2 {
 }
 
 #typewriter {
-  white-space: nowrap;     /* همیشه یک خط */
-  overflow: hidden;        /* بیرون نزند */
-  
+  white-space: nowrap;
+  overflow: hidden;
   display: inline-block;
+}
+
+.typewriter-cursor {
+  color: var(--accent);
+  animation: typewriter-blink 1s step-end infinite;
+  margin-left: 2px;
+}
+
+@keyframes typewriter-blink {
+  50% { opacity: 0; }
 }
 
 @media (max-width: 600px) {
@@ -673,7 +704,7 @@ text-align: left;
 }
 
 @media (max-width: 600px) 
-{ .hero-phones .phone img { width: 220px; /* یا هر عددی که مناسب است */
+{ .hero-phones .phone img { width: 220px;
   max-width: 90%; } }
 
   @media (max-width: 768px) {
@@ -1124,7 +1155,7 @@ text-align: left;
   color: #fff;
 }
 .section ul li {
-  color: #fff; /* Text bleibt weiß */
+  color: #fff;
 }
 
 
@@ -1586,7 +1617,7 @@ text-align: left;
 .palette h3 {
   font-size: 18px;
   margin-bottom: 12px;
-  color: #FF69B4;
+  color: var(--accent);
 }
 
 .swatches {
@@ -1628,17 +1659,84 @@ text-align: left;
   position: relative;
   height: 500px;
   margin-top: 30px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 10px;
+  box-sizing: border-box;
 }
 
 .page-festiwave .hero-phones .phone {
   position: absolute;
-  width: 300px;
+  width: min(380px, 52vw);
+  max-width: 100%;
   opacity: 0;
 }
 
 .page-festiwave .hero-phones .phone img {
   width: 100%;
+  height: auto;
+  max-width: 100%;
   border-radius: 32px;
+  display: block;
+}
+
+/* Responsive: tablet – scale phones so they stay on screen */
+@media (max-width: 900px) {
+  .page-festiwave .hero-phones {
+    height: 500px;
+  }
+  .page-festiwave .hero-phones .phone {
+    width: min(320px, 46vw);
+  }
+}
+
+@media (max-width: 768px) {
+  .page-festiwave .hero-phones {
+    height: 460px;
+    padding: 0 8px;
+  }
+  .page-festiwave .hero-phones .phone {
+    width: min(280px, 50vw);
+  }
+  .phone-left {
+    transform: translateX(-90%) rotateY(16deg) rotateZ(-1deg) scale(1);
+  }
+  .phone-right {
+    transform: translateX(-10%) rotateY(-6deg) rotateZ(3deg) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .page-festiwave .hero-phones {
+    height: 420px;
+    padding: 0 6px;
+  }
+  .page-festiwave .hero-phones .phone {
+    width: min(240px, 52vw);
+  }
+  .phone-left {
+    transform: translateX(-92%) rotateY(12deg) rotateZ(-1deg) scale(0.96);
+  }
+  .phone-right {
+    transform: translateX(-8%) rotateY(-4deg) rotateZ(2deg) scale(0.96);
+  }
+}
+
+@media (max-width: 480px) {
+  .page-festiwave .hero-phones {
+    height: 380px;
+    margin-top: 20px;
+    padding: 0 4px;
+  }
+  .page-festiwave .hero-phones .phone {
+    width: min(190px, 54vw);
+  }
+  .phone-left {
+    transform: translateX(-94%) rotateY(10deg) rotateZ(-1deg) scale(0.92);
+  }
+  .phone-right {
+    transform: translateX(-6%) rotateY(-3deg) rotateZ(1deg) scale(0.92);
+  }
 }
 
 /* ============================
@@ -1699,12 +1797,12 @@ text-align: left;
   margin-bottom: 10px;
 }
 
-/* Cursor purple on hover over links/buttons */
+/* Cursor on hover over links/buttons */
 a:hover ~ .cursor,
 button:hover ~ .cursor {
   width: 30px;
   height: 30px;
-  background-color: #a855f7;
+  background-color: var(--accent);
 }
 .skills-marquee {
   overflow: hidden;
@@ -1778,15 +1876,18 @@ button:hover ~ .cursor {
   padding: 0.8rem 2rem;
   background: var(--accent);
   color: #000;
+  border: 1px solid var(--accent);
   border-radius: 10px;
   font-weight: 600;
-  transition: 0.3s;
+  transition: transform 0.3s, background 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
 }
 
 .case-btn:hover {
   background: transparent;
   color: var(--accent);
-  border: 1px solid var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--accent-glow);
 }
 
 /* 4-PHONE MOCKUP ROW */
@@ -2006,7 +2107,7 @@ button:hover ~ .cursor {
 .card-content .title { margin-top: 16px; /*
    فاصله بیشتر از عکس */ font-size: 1.05rem; 
   font-weight: 700; 
-  color: #ffffff;margin-bottom: 0; }
+  color: #ffffff; margin-bottom: 0; }
 
 /* متن توضیح */
 .card .overlay {
@@ -2096,18 +2197,20 @@ button:hover ~ .cursor {
    UX FOOTER SECTION
 ============================ */
 .ux-section {
-  width: 100%;          /* عرض فوتر ریسپانسیو */
-  max-width: 1000px;    /* حداکثر عرض دسکتاپ */              /* عرض فوتر */
-  height: 150px;
+  width: 100%;
+  max-width: 1000px;
+  min-height: 150px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 20px;
+  padding: 20px;
   background: var(--bg);
   border-top: 1px solid var(--accent-border);
   position: relative;
-  margin: 0 auto;              /* مهم: وسط صفحه */
-  overflow: hidden;
+  margin: 0 auto;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 /* ACCENT LINE (top of footer) */
@@ -2118,7 +2221,6 @@ button:hover ~ .cursor {
   left: 0;
   width: 100%;
   height: 3px;
-  background: linear-gradient(90deg, transparent, #a855f7, #a855f7, transparent);
   background: linear-gradient(90deg, transparent, var(--accent), var(--accent), transparent);
   z-index: 5;
 }
@@ -2128,17 +2230,61 @@ button:hover ~ .cursor {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  flex: 0 0 200px; /* ستون چپ */
-  align-items: flex-start; /* ترازبندی لینک‌ها از سمت چپ */
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: flex-start;
 }
 
 /* CENTER CANVAS */
 .ux-center {
-  flex: 0 0 400px; /* ستون وسط بزرگتر */
+  flex: 0 1 auto;
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1;
+  min-width: 0;
+}
+
+/* Footer tagline – responsive text instead of canvas */
+.footer-tagline {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: clamp(1.25rem, 4vw, 2.5rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  max-width: 100%;
+}
+
+@media (max-width: 380px) {
+  .footer-tagline {
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+
+.footer-i-dot {
+  display: inline-block;
+  width: 0.25em;
+  height: 0.25em;
+  margin: 0 0.02em;
+  vertical-align: 0.35em;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: footer-dot-bounce 2s ease-in-out infinite;
+}
+
+@keyframes footer-dot-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.ux-center canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
 }
 
 /* RIGHT LINKS */
@@ -2146,23 +2292,26 @@ button:hover ~ .cursor {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  flex: 0 0 200px; /* ستون راست */
-  align-items: flex-end; /* سمت راست */ /* ترازبندی لینک‌ها از سمت چپ */
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: flex-end;
 }
 
 /* LINKS STYLE */
 .ux-link, .ux-right a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   color: #fff;
   font-size: 14px;
   text-decoration: none;
   transition: 0.3s;
+  white-space: nowrap;
 }
 .ux-link i {
   color: var(--accent);
   font-size: 16px;
+  flex-shrink: 0;
 }
 .ux-link:hover {
   color: var(--accent);
@@ -2174,220 +2323,93 @@ button:hover ~ .cursor {
 }
 
 /* ============================
-   RESPONSIVE FIX FOR TABLET & MOBILE
+   RESPONSIVE: tablet
 ============================ */
-
-
-/* تبلت و موبایل متوسط (<=768px) */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .ux-section {
-    flex-direction: row;  /* ستون‌ها کنار هم */
-    justify-content: space-between;
-    align-items: flex-start;
-    width: 100%;
-    padding: 15px 20px;
+    padding: 16px 20px;
+    min-height: auto;
+    gap: 12px;
   }
 
   .ux-left {
-    width: 48%;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .ux-right {
-    width: 48%;
-    align-items: flex-end;
-    gap: 8px;
+    flex: 1 1 140px;
+    min-width: 0;
   }
 
   .ux-center {
-    display: flex; /* فعال باشد */
-    width: 100%;
-    justify-content: center;
-    margin-top: 15px;
-  }
-}
-
-/* موبایل کوچک (<=480px) */
-@media (max-width: 480px) {
-  .ux-section {
-    flex-direction: column; /* ستون‌ها زیر هم */
-    align-items: flex-start;
-    padding: 10px 15px;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
-  .ux-left, .ux-right {
-    width: 100%;
-    gap: 6px;
-  }
-
-  .ux-center {
-    display: none; /* UX-Center می‌تواند در موبایل خیلی کوچک پنهان شود */
-  }
-
-  .ux-link, .ux-right a {
-    font-size: 12px;
-  }
-}
-
-
-/* ============================
-   RESPONSIVE FIX: < 858px
-============================ */
-@media (max-width: 858px) {
-  .ux-section {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 15px 20px;  /* فاصله از لبه‌ها */
-    width: 100%;
-    box-sizing: border-box;
+  .ux-center canvas {
+    max-width: 100%;
     height: auto;
   }
 
-  /* ستون‌ها خودشان کوچک شوند ولی فونت ثابت بماند */
-  .ux-left {
-    flex: 1 1 28%;    /* ستون چپ کوچک شود */
-    min-width: 80px;  /* حداقل اندازه ستون */
+  .ux-right {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .ux-link, .ux-right a {
+    font-size: 13px;
+  }
+}
+
+/* ============================
+   RESPONSIVE: mobile – stack and show text properly
+============================ */
+@media (max-width: 600px) {
+  .ux-section {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 12px;
+    gap: 16px;
+  }
+
+  /* Top row: left and right links side by side */
+  .ux-left,
+  .ux-right {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .ux-right {
     align-items: flex-start;
   }
 
   .ux-center {
-    flex: 1 1 35%;    /* ستون وسط کوچک شود */
-    min-width: 100px; 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    order: 3;
+    width: 100%;
+    margin-top: 0;
   }
 
-  .ux-right {
-    flex: 1 1 28%;    /* ستون راست کوچک شود */
-    min-width: 80px;
-    align-items: flex-end;
+  .ux-center canvas {
+    max-width: 100%;
+    height: auto;
   }
 
-  /* فونت لینک‌ها ثابت بماند */
   .ux-link, .ux-right a {
     font-size: 14px;
-  }
-
-  /* فاصله بین ستون‌ها */
-  .ux-section > div {
-    margin: 0 5px;
+    white-space: nowrap;
   }
 }
 
-
-/* حالت پیش‌فرض دسکتاپ */
-.ux-section {
-  width: 100%;
-  max-width: 1000px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  margin: 0 auto;
-  position: relative;
-  box-sizing: border-box;
-  flex-wrap: nowrap;
-}
-
-/* ستون‌ها */
-.ux-left, .ux-center, .ux-right {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ux-center {
-  justify-content: center;
-  align-items: center;
-}
-
-/* لینک‌ها */
-.ux-link, .ux-right a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #fff;
-  font-size: 14px;
-  text-decoration: none;
-  transition: 0.3s;
-}
-.ux-link i { color: var(--accent); font-size: 16px; }
-.ux-link:hover { transform: translateX(6px); color: var(--accent); }
-.ux-right a:hover { transform: translateX(-6px); color: var(--accent); }
-@media (max-width: 580px) {
+/* ============================
+   RESPONSIVE: small mobile
+============================ */
+@media (max-width: 380px) {
   .ux-section {
-    flex-direction: column; /* UX-Center زیر ستون‌ها */
-    align-items: center;
-    padding: 10px 15px;
+    padding: 12px 10px;
   }
 
-  /* ردیف بالا: UX-Left و UX-Right کنار هم */
-  .ux-left, .ux-right {
-    display: flex;
-    flex-direction: column; /* محتوای لینک‌ها عمودی */
-    width: 48%;             /* کنار هم جا بگیرند */
-    align-items: center; /* UX-Left چپ ترازبندی */
-    gap: 6px;
+  .ux-link, .ux-right a {
+    font-size: 13px;
   }
-  
-  .ux-right {
-    /* UX-Right راست ترازبندی */
-  }
-
-  /* UX-Center زیر ستون‌ها */
-  .ux-center {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin-top: 10px;
-  }
-
-  /* لینک‌ها ثابت */
-  .ux-link, .ux-right a { font-size: 14px; }
-  
-  /* نگه داشتن ستون‌ها در یک ردیف بالا */
-  .ux-left, .ux-right {
-    float: left;  /* کنار هم قرار می‌گیرند */
-  }
-}
-
-/* ==========================
-   ریسپانسیو موبایل ≤480px
-=========================== */
-@media (max-width: 480px) {
-  .ux-section {
-    flex-direction: column;  /* ستون‌ها زیر هم */
-    align-items: center;     /* کل فوتر وسط صفحه */
-    padding: 8px 10px;
-  }
-
-  /* UX-Left و UX-Right کنار هم در یک ردیف بالا */
-  .ux-left, .ux-right {
-    display: flex;
-    flex-direction: column;  /* لینک‌ها عمودی */
-    width: 48%;              /* کنار هم جا بگیرند */
-    align-items: center;     /* محتوای ستون وسط */
-    text-align: center;      /* متن داخل لینک وسط */
-    gap: 6px;
-  }
-
-  .ux-right {
-    align-items: center;     /* متن ستون راست هم وسط */
-  }
-
-  /* UX-Center زیر ستون‌ها وسط صفحه */
-  .ux-center {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin-top: 10px;
-  }
-
-  /* لینک‌ها ثابت */
-  .ux-link, .ux-right a { font-size: 14px; }
 }
 
 

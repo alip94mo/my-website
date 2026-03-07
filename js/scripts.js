@@ -4,6 +4,33 @@
 document.addEventListener("DOMContentLoaded", () => {
 
   // ============================
+  // SMOOTH SCROLL (same behavior as Projekte for #about, #projects, #contact)
+  // ============================
+  function scrollToId(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  const scrollTargets = ["about", "projects", "contact"];
+  const isIndexPage = () => {
+    const p = window.location.pathname;
+    return p === "/" || p === "" || p.endsWith("index.html") || p.endsWith("/");
+  };
+  scrollTargets.forEach((id) => {
+    document.querySelectorAll(`a[href="#${id}"], a[href="index.html#${id}"]`).forEach((link) => {
+      link.addEventListener("click", (e) => {
+        if (isIndexPage()) {
+          e.preventDefault();
+          scrollToId(id);
+        }
+      });
+    });
+  });
+  const hash = window.location.hash.slice(1);
+  if (scrollTargets.includes(hash)) {
+    requestAnimationFrame(() => { scrollToId(hash); });
+  }
+
+  // ============================
   // MENU TOGGLE
   // ============================
   const toggle = document.getElementById("menu-toggle");
@@ -30,38 +57,54 @@ document.addEventListener("DOMContentLoaded", () => {
   updateClock();
 
   // ============================
-  // TYPEWRITER EFFECT
+  // TYPEWRITER EFFECT (requestAnimationFrame, no lag)
   // ============================
-  const baseText = "";
-  const words = ["Product Designer"];
-  const typeElement = document.getElementById("typewriter");
+  const typewriterText = document.getElementById("typewriter-text");
+  if (typewriterText) {
+    const words = ["Product Designer | UI/UX Designer"];
+    let wordIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    let lastStep = 0;
+    const TYPE_MS = 90;
+    const DELETE_MS = 50;
+    const PAUSE_AT_END_MS = 1800;
+    let pauseUntil = 0;
 
-  let wordIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
+    function typewriterTick(now) {
+      requestAnimationFrame(typewriterTick);
+      if (pauseUntil > 0) {
+        if (now >= pauseUntil) pauseUntil = 0;
+        return;
+      }
+      const delay = isDeleting ? DELETE_MS : TYPE_MS;
+      if (now - lastStep < delay) return;
+      lastStep = now;
 
-  function typeEffect() {
-    if (!typeElement) return;
-
-    const currentWord = words[wordIndex];
-
-    if (!isDeleting) {
-      typeElement.textContent = baseText + currentWord.slice(0, charIndex + 1);
-      charIndex++;
-      if (charIndex === currentWord.length) setTimeout(() => isDeleting = true, 1200);
-    } else {
-      typeElement.textContent = baseText + currentWord.slice(0, charIndex - 1);
-      charIndex--;
-      if (charIndex === 0) {
-        isDeleting = false;
-        wordIndex = (wordIndex + 1) % words.length;
+      const word = words[wordIndex];
+      if (!isDeleting) {
+        charIndex++;
+        typewriterText.textContent = word.slice(0, charIndex);
+        if (charIndex >= word.length) {
+          isDeleting = true;
+          pauseUntil = now + PAUSE_AT_END_MS;
+        }
+      } else {
+        charIndex--;
+        typewriterText.textContent = word.slice(0, charIndex);
+        if (charIndex <= 0) {
+          isDeleting = false;
+          charIndex = 0;
+          wordIndex = (wordIndex + 1) % words.length;
+        }
       }
     }
 
-    setTimeout(typeEffect, isDeleting ? 80 : 120);
+    requestAnimationFrame((now) => {
+      lastStep = now;
+      requestAnimationFrame(typewriterTick);
+    });
   }
-
-  typeEffect();
 
   // ============================
   // GALLERY / SLIDER
@@ -140,22 +183,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 const canvas = document.getElementById("footerCanvas");
+if (!canvas) {
+  // No footer canvas on this page (e.g. 404)
+} else {
 const ctx = canvas.getContext("2d");
+const container = canvas.parentElement;
+
+// Logical size (drawing coordinates)
+const baseWidth = 400;
+const baseHeight = 150;
 
 // Text
 const text = "Product Design";
 let i = 0;
-ctx.font = "bold 72px Poppins, sans-serif";
-ctx.fillStyle = "#a855f7";
 
-// Text-Maße berechnen
-const textWidth = ctx.measureText(text).width;
-const centerX = (canvas.width - textWidth) / 2;
-const centerY = canvas.height / 2 + 25;
-
-// Ball (Punkt für das I)
+// Ball (Punkt für das I) – values in logical 400x150 space
 const dot = {
-  x: canvas.width + 40,
+  x: baseWidth + 40,
   y: 40,
   radius: 14,
   vx: -6,
@@ -166,43 +210,52 @@ const gravity = 0.6;
 const damping = 0.7;
 let dotArrived = false;
 
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function resizeCanvas() {
+  if (!container) return;
+  const w = Math.max(200, Math.min(container.clientWidth, baseWidth));
+  const scale = w / baseWidth;
+  canvas.width = w;
+  canvas.height = baseHeight * scale;
+}
 
-  // Hintergrund
+function draw() {
+  const scale = canvas.width / baseWidth;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(scale, scale);
+
+  // Hintergrund (logical size)
   ctx.fillStyle = "#0c0a14";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, baseWidth, baseHeight);
 
   // Text zeichnen
   ctx.fillStyle = "#a855f7";
   ctx.font = "bold 72px Poppins, sans-serif";
-  ctx.fillText(text.substring(0,i), centerX, centerY);
+  const textWidth = ctx.measureText(text.substring(0, i)).width;
+  const centerX = (baseWidth - ctx.measureText(text).width) / 2;
+  const centerY = baseHeight / 2 + 25;
+  ctx.fillText(text.substring(0, i), centerX, centerY);
 
   // Position vom "I" (in "Design")
   const beforeI = "Product Des";
-  const iX = centerX + ctx.measureText(beforeI).width + 15; // leichte Korrektur
+  const iX = centerX + ctx.measureText(beforeI).width + 15;
   const iY = centerY - 55;
 
   // Ball bewegen
-  if(!dotArrived){
+  if (!dotArrived) {
     dot.vy += gravity;
     dot.x += dot.vx;
     dot.y += dot.vy;
 
-    // Boden
-    if(dot.y + dot.radius > canvas.height){
-      dot.y = canvas.height - dot.radius;
+    if (dot.y + dot.radius > baseHeight) {
+      dot.y = baseHeight - dot.radius;
       dot.vy = -dot.vy * damping;
     }
-
-    // Decke
-    if(dot.y - dot.radius < 0){
+    if (dot.y - dot.radius < 0) {
       dot.y = dot.radius;
       dot.vy = -dot.vy * damping;
     }
-
-    // Check: hat das "I" erreicht?
-    if(i >= text.length && Math.abs(dot.x - iX) < 8 && Math.abs(dot.y - iY) < 8){
+    if (i >= text.length && Math.abs(dot.x - iX) < 8 && Math.abs(dot.y - iY) < 8) {
       dotArrived = true;
       dot.x = iX;
       dot.y = iY;
@@ -210,29 +263,30 @@ function draw() {
       dot.vy = 0;
     }
   } else {
-    // fixieren
     dot.x = iX;
     dot.y = iY;
   }
 
-  // Ball zeichnen
   ctx.fillStyle = "#a855f7";
   ctx.beginPath();
-  ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI*2);
+  ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function writeText(){
-  if(i < text.length){
+function writeText() {
+  if (i < text.length) {
     i++;
     setTimeout(writeText, 300);
   }
 }
 
-function animate(){
+function animate() {
   draw();
   requestAnimationFrame(animate);
 }
 
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
 writeText();
 animate();
+}
